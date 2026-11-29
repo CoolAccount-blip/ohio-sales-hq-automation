@@ -46,7 +46,4 @@ jobs:
           python email_enricher.py \
             --webhook-url "$SHEETS_WEBHOOK_URL" \
             --webhook-secret "$SHEETS_WEBHOOK_SECRET" \
-            --drain-queue \
-            --batch-size 100 \
-            --max-batches 100 \
-            --batch-delay 2
+            --max-records 100
