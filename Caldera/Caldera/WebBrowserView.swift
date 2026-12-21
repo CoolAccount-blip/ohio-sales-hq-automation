@@ -148,8 +148,10 @@ private struct BrowserWebView: NSViewRepresentable {
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
             guard let payload = message.body as? [String: Any] else { return }
-            controller.updateVideoState(hasVideo: payload["hasVideo"] as? Bool ?? false,
-                                        isPlaying: payload["playing"] as? Bool ?? false)
+            let hasVideo = payload["hasVideo"] as? Bool ?? false
+            let isPlaying = payload["playing"] as? Bool ?? false
+            controller.updateVideoState(hasVideo: hasVideo, isPlaying: isPlaying)
+            if isPlaying { model.dismissDRMNotice() }
             if let rawURL = payload["url"] as? String, let url = URL(string: rawURL),
                let siteID = model.activeSiteID {
                 model.navigationCommitted(siteID: siteID, url: url, title: payload["title"] as? String)
