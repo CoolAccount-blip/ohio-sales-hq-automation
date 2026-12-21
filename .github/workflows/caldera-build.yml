@@ -1,0 +1,27 @@
+name: Caldera macOS build
+
+on:
+  push:
+    branches: [caldera-macos14]
+    paths:
+      - "Caldera/**"
+      - ".github/workflows/caldera-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Show Xcode project
+        run: xcodebuild -list -project Caldera/Caldera.xcodeproj
+      - name: Build Caldera
+        run: >
+          xcodebuild
+          -project Caldera/Caldera.xcodeproj
+          -scheme Caldera
+          -configuration Debug
+          -destination 'platform=macOS'
+          CODE_SIGNING_ALLOWED=NO
+          build
