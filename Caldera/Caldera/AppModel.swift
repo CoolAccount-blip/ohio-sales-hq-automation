@@ -145,6 +145,8 @@ final class AppModel: ObservableObject {
         isShowingDRMNotice = false
         guard let index = services.firstIndex(where: { $0.id == siteID }),
               isRealContentPage(url, for: services[index]) else { return }
+        guard services[index].lastURL != url.absoluteString ||
+              services[index].lastPageTitle != currentPageTitle else { return }
         services[index].lastURL = url.absoluteString
         services[index].lastPageTitle = currentPageTitle
         services[index].lastWatchedAt = Date()
