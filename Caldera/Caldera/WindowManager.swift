@@ -21,6 +21,12 @@ final class WindowManager: ObservableObject {
         newWindow.minSize = NSSize(width: 820, height: 560)
         newWindow.titlebarAppearsTransparent = true
         observers.forEach { NotificationCenter.default.removeObserver($0) }
+        if let active = model.activeService {
+            restoreFrame(active.windowFrame)
+            setAlwaysOnTop(active.alwaysOnTop)
+        } else {
+            restoreFrame(model.homeWindowFrame)
+        }
         observers = [
             NotificationCenter.default.addObserver(forName: NSWindow.didMoveNotification, object: newWindow, queue: .main) { [weak self] _ in
                 Task { @MainActor in self?.saveCurrentFrame() }
