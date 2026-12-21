@@ -87,7 +87,9 @@ private struct BrowserWebView: NSViewRepresentable {
       const report = () => {
         const videos = [...document.querySelectorAll('video')];
         const playing = videos.some(v => !v.paused && !v.ended);
-        try { window.webkit.messageHandlers.calderaVideo.postMessage({hasVideo:videos.length > 0, playing}); } catch (_) {}
+        try { window.webkit.messageHandlers.calderaVideo.postMessage({
+          hasVideo:videos.length > 0, playing, url:location.href, title:document.title
+        }); } catch (_) {}
       };
       const applyOne = v => {
         try {
@@ -103,11 +105,20 @@ private struct BrowserWebView: NSViewRepresentable {
       };
       const scan = () => { document.querySelectorAll('video').forEach(applyOne); report(); };
       window.__calderaApply = next => { settings = {...settings, ...next}; scan(); };
-      const observer = new MutationObserver(scan);
+      let scanQueued = false;
+      const queueScan = () => {
+        if (scanQueued) return;
+        scanQueued = true;
+        setTimeout(() => { scanQueued = false; scan(); }, 350);
+      };
+      const observer = new MutationObserver(queueScan);
       observer.observe(document.documentElement, {childList:true, subtree:true});
       document.addEventListener('play', e => { if (e.target instanceof HTMLVideoElement) applyOne(e.target); report(); }, true);
       document.addEventListener('pause', report, true);
       document.addEventListener('loadedmetadata', e => { if (e.target instanceof HTMLVideoElement) applyOne(e.target); report(); }, true);
+      window.addEventListener('popstate', report);
+      window.addEventListener('hashchange', report);
+      setInterval(report, 1500);
       window.__calderaVideoObserver = observer;
       scan();
       const style = document.createElement('style');
@@ -139,6 +150,11 @@ private struct BrowserWebView: NSViewRepresentable {
             guard let payload = message.body as? [String: Any] else { return }
             controller.updateVideoState(hasVideo: payload["hasVideo"] as? Bool ?? false,
                                         isPlaying: payload["playing"] as? Bool ?? false)
+            if let rawURL = payload["url"] as? String, let url = URL(string: rawURL),
+               let siteID = model.activeSiteID {
+                model.navigationCommitted(siteID: siteID, url: url, title: payload["title"] as? String)
+                controller.navigationDidFinish(url: url, title: payload["title"] as? String)
+            }
             if let service = model.activeService { controller.apply(service.videoSettings) }
         }
 
