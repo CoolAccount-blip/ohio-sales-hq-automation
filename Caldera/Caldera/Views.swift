@@ -389,6 +389,7 @@ struct SiteTileView: View {
     var resume = false
     @State private var hovering = false
     @FocusState private var focused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var accent: Color { Color(hex: service.accentHex) }
 
     var body: some View {
@@ -420,9 +421,9 @@ struct SiteTileView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain).focusable().focused($focused).onHover { hovering = $0 }
-        .scaleEffect(hovering || focused ? 1.035 : 1)
+        .scaleEffect(!reduceMotion && (hovering || focused) ? 1.035 : 1)
         .shadow(color: .black.opacity(hovering ? 0.35 : 0.12), radius: hovering ? 16 : 4, y: hovering ? 8 : 2)
-        .animation(.spring(response: 0.28, dampingFraction: 0.72), value: hovering || focused)
+        .animation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.72), value: hovering || focused)
         .draggable(service.id.uuidString)
         .dropDestination(for: String.self) { items, _ in
             guard let raw = items.first, let id = UUID(uuidString: raw),
