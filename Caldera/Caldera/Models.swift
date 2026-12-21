@@ -119,6 +119,25 @@ struct StreamingService: Identifiable, Codable, Equatable {
         miniFrame = try c.decodeIfPresent(WindowFrame.self, forKey: .miniFrame)
         alwaysOnTop = try c.decodeIfPresent(Bool.self, forKey: .alwaysOnTop) ?? false
     }
+    
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(name, forKey: .name)
+        try c.encode(domains, forKey: .domains)
+        try c.encode(isFavorite, forKey: .isFavorite)
+        try c.encode(usesSiteLogo, forKey: .usesSiteLogo)
+        try c.encode(backupSymbol, forKey: .backupSymbol)
+        try c.encode(accentHex, forKey: .accentHex)
+        try c.encodeIfPresent(lastURL, forKey: .lastURL)
+        try c.encodeIfPresent(lastPageTitle, forKey: .lastPageTitle)
+        try c.encodeIfPresent(lastWatchedAt, forKey: .lastWatchedAt)
+        try c.encode(videoSettings, forKey: .videoSettings)
+        try c.encodeIfPresent(windowFrame, forKey: .windowFrame)
+        try c.encodeIfPresent(miniFrame, forKey: .miniFrame)
+        try c.encode(alwaysOnTop, forKey: .alwaysOnTop)
+    }
+
 }
 
 struct AppSnapshot: Codable {
