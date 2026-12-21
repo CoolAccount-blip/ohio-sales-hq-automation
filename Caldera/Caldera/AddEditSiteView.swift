@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct AddEditSiteView: View {
@@ -15,6 +16,20 @@ struct AddEditSiteView: View {
         "play.rectangle.fill", "tv.fill", "film.fill", "sparkles", "star.fill", "bolt.fill",
         "music.note", "gamecontroller.fill", "globe", "antenna.radiowaves.left.and.right",
         "headphones", "display"
+    ]
+    private let quickColors: [(String, Color)] = [
+        ("Red", Color(nsColor: .systemRed)),
+        ("Orange", Color(nsColor: .systemOrange)),
+        ("Yellow", Color(nsColor: .systemYellow)),
+        ("Green", Color(nsColor: .systemGreen)),
+        ("Mint", Color(nsColor: .systemMint)),
+        ("Teal", Color(nsColor: .systemTeal)),
+        ("Cyan", Color(nsColor: .systemCyan)),
+        ("Blue", Color(nsColor: .systemBlue)),
+        ("Indigo", Color(nsColor: .systemIndigo)),
+        ("Purple", Color(nsColor: .systemPurple)),
+        ("Pink", Color(nsColor: .systemPink)),
+        ("Brown", Color(nsColor: .systemBrown))
     ]
 
     init(existing: StreamingService? = nil, onSave: @escaping (StreamingService) -> Void) {
@@ -94,12 +109,12 @@ struct AddEditSiteView: View {
                     }
                     HStack(spacing: 12) {
                         Text("Accent color")
-                        ForEach(["E50914", "1CE783", "9146FF", "00A8E0", "E6A23C", "3B82F6", "D946A6", "777777"], id: \.self) { hex in
-                            Button { color = Color(hex: hex) } label: {
-                                Circle().fill(Color(hex: hex)).frame(width: 22, height: 22)
-                                    .overlay(Circle().stroke(.white.opacity(color.hexRGB == hex ? 0.95 : 0), lineWidth: 2))
+                        ForEach(Array(quickColors.enumerated()), id: \.offset) { item in
+                            Button { color = item.element.1 } label: {
+                                Circle().fill(item.element.1).frame(width: 22, height: 22)
+                                    .overlay(Circle().stroke(.white.opacity(color.hexRGB == item.element.1.hexRGB ? 0.95 : 0), lineWidth: 2))
                             }
-                            .buttonStyle(.plain).help("Choose accent color")
+                            .buttonStyle(.plain).help(item.element.0)
                         }
                         ColorPicker("Custom", selection: $color, supportsOpacity: false).labelsHidden()
                     }
