@@ -180,11 +180,17 @@ enum SiteAddress {
     static func destination(for input: String) -> URL? {
         let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
+
         if let components = URLComponents(string: trimmed),
            let scheme = components.scheme?.lowercased(),
            ["http", "https"].contains(scheme),
            let url = components.url, url.host != nil { return url }
-        if let domain = normalizeDomain(trimmed) { return URL(string: "https://" + domain) }
+
+        let candidate = URLComponents(string: "https://" + trimmed)
+        if let host = candidate?.host, normalizeDomain(host) != nil, let url = candidate?.url {
+            return url
+        }
+
         guard let encoded = trimmed.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else { return nil }
         return URL(string: "https://www.google.com/search?q=" + encoded)
     }
